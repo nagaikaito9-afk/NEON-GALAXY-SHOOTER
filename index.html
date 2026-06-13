@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ネオン・ギャラクシー・シューター v9.0</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="game-wrapper">
+        <canvas id="gameCanvas" width="480" height="800"></canvas>
+        
+        <div class="top-info" id="top-info">🪙 <span id="coin-val">0</span></div>
+        <div id="custom-alert">メッセージ</div>
+
+        <div id="game-ui">
+            <div class="hud-top">
+                <div>SC: <span id="score-val">0</span></div>
+                <div class="hp-bar">HP: <span id="life-val">♥♥♥</span></div>
+                <button id="btn-ingame-home" onclick="returnToHome()">HOME</button>
+            </div>
+            <div id="boss-hp-container"><div id="boss-hp-fill"></div></div>
+            <div id="status-effect"></div>
+            <div id="tutorial-inst" style="display:none; position:absolute; top:200px; width:100%; text-align:center; color:#fff; font-size:18px; line-height:1.6; text-shadow:0 0 5px #0ff; background:rgba(0,0,0,0.6); padding:15px 0;"></div>
+        </div>
+
+        <div id="mobile-controls">
+            <div id="joystick-zone"><div id="joystick-knob"></div></div>
+            <div id="skill-buttons">
+                <button class="skill-btn" id="sbtn-0" onclick="useSkill(0)">S1<div class="skill-cooldown" id="scd-0"></div></button>
+                <button class="skill-btn" id="sbtn-1" onclick="useSkill(1)">S2<div class="skill-cooldown" id="scd-1"></div></button>
+                <button class="skill-btn" id="sbtn-2" onclick="useSkill(2)">S3<div class="skill-cooldown" id="scd-2"></div></button>
+            </div>
+        </div>
+
+        <div id="screen-title" class="screen screen-center active">
+            <h1>NEON GALAXY<br>SHOOTER v9.0</h1>
+            <button onclick="showTutorialConfirm()">PRESS START</button>
+        </div>
+
+        <div id="dialog-tutorial" class="screen screen-center" style="z-index: 200;">
+            <h2 style="color: #0ff;">チュートリアル</h2>
+            <p style="margin-bottom: 20px;">操作方法のチュートリアルを始めますか？</p>
+            <div style="display: flex; gap: 10px; width: 80%;">
+                <button onclick="startTutorial()" style="background: #2ecc71; flex:1;">はい</button>
+                <button onclick="skipTutorial()" style="background: #e74c3c; flex:1;">いいえ</button>
+            </div>
+        </div>
+
+        <div id="screen-home" class="screen">
+            <h2>🏠 HOME</h2>
+            <div style="display:flex; width:90%; gap:5px; margin-bottom:10px;">
+                <button onclick="openMap('main')" style="background: #f0f; flex:1; margin:0; padding:10px;">🗺️ MAIN</button>
+                <button onclick="openMap('dungeon')" style="background: #9b59b6; flex:1; margin:0; padding:10px;">💀 DUNGEON</button>
+            </div>
+
+            <button onclick="changeScreen('screen-gacha')" style="background: #f1c40f;">💎 GACHA (色/形/模様/スキル)</button>
+            <button onclick="openShop()" style="background: #e67e22;">🛒 SHOP (強化・限定)</button>
+            <button onclick="openEquip()" style="background: #2ecc71;">🎒 装備 (スキン・スキル)</button>
+            
+            <div style="display:flex; width:90%; gap:5px; margin-top:10px;">
+                <button onclick="openSettings()" style="background: #34495e; flex:1; margin:0; padding:10px;">⚙️ 設定</button>
+                <button onclick="changeScreen('screen-saveload')" style="background: #2980b9; flex:1; margin:0; padding:10px;">💾 DATA</button>
+            </div>
+        </div>
+
+        <div id="screen-map" class="screen">
+            <h2 id="map-title">🗺️ MAP</h2>
+            <div class="map-container"><div class="map-grid" id="map-grid"></div></div>
+            <div id="map-extra-container" style="display:flex; width:90%; gap:5px; margin-top:10px;"></div>
+            <button onclick="changeScreen('screen-home')" style="margin-top: 15px;">ホームへ</button>
+        </div>
+
+        <div id="screen-shop" class="screen">
+            <h2>🛒 SHOP</h2>
+            <div class="list-container" style="max-height: 60%;">
+                <div class="shop-box">
+                    <h3 style="color:#2ecc71;">最大ライフ +1</h3>
+                    <p>(残り <span id="shop-life-stock">2</span> 回)</p>
+                    <button onclick="buyUpgrade('life')" style="background:#2ecc71; margin-top:5px; width:100%;">500 C</button>
+                </div>
+                <div class="shop-box">
+                    <h3 style="color:#e74c3c;">攻撃力上昇</h3>
+                    <p>弾ダメージUP (残り <span id="shop-atk-stock">3</span> 回)</p>
+                    <button onclick="buyUpgrade('atk')" style="background:#e74c3c; margin-top:5px; width:100%;">1000 C</button>
+                </div>
+                <div class="shop-box">
+                    <h3 style="color:#e67e22;">限定色スキンガチャ</h3>
+                    <p>全20種 グラデーション確定</p>
+                    <button onclick="buyShopSkin()" style="background:#e67e22; margin-top:5px; width:100%;">300 C</button>
+                </div>
+            </div>
+            <button onclick="changeScreen('screen-home')">戻る</button>
+        </div>
+
+        <div id="screen-gacha" class="screen screen-center">
+            <h2>💎 ALL GACHA</h2>
+            <div id="gacha-result" style="font-size:24px; margin-bottom:20px; font-weight:bold; text-align:center; min-height:50px;">❓</div>
+            <div style="display:flex; flex-wrap:wrap; width:90%; gap:5px; justify-content:center;">
+                <button onclick="rollGacha('color')" style="background: #3498db; width:45%; font-size:14px; margin:5px;">色 (100C)</button>
+                <button onclick="rollGacha('shape')" style="background: #e74c3c; width:45%; font-size:14px; margin:5px;">形 (300C)</button>
+                <button onclick="rollGacha('pattern')" style="background: #9b59b6; width:45%; font-size:14px; margin:5px;">模様 (200C)</button>
+                <button onclick="rollGacha('skill')" style="background: #1abc9c; width:45%; font-size:14px; margin:5px;">スキル (500C)</button>
+            </div>
+            <button onclick="changeScreen('screen-home')" style="margin-top: 20px;">戻る</button>
+        </div>
+
+        <div id="screen-equip" class="screen">
+            <h2>🎒 EQUIP</h2>
+            <div style="width:90%; overflow-y:auto; max-height:80%;">
+                <h3 style="color:#3498db; font-size:16px;">色(Color)</h3>
+                <div id="color-list" class="eq-list"></div>
+                <h3 style="color:#e74c3c; font-size:16px;">形(Shape)</h3>
+                <div id="shape-list" class="eq-list"></div>
+                <h3 style="color:#9b59b6; font-size:16px;">模様(Pattern)</h3>
+                <div id="pattern-list" class="eq-list"></div>
+                
+                <h3 style="color:#1abc9c; font-size:16px; margin-top:10px;">スキル (最大3つ)</h3>
+                <div id="skill-list" class="list-container" style="max-height:150px;"></div>
+            </div>
+            <button onclick="changeScreen('screen-home')" style="margin-top: 10px;">戻る</button>
+        </div>
+
+        <div id="screen-settings" class="screen screen-center">
+            <h2>⚙️ SETTINGS</h2>
+            <div class="setting-row"><span>BGM音量</span><input type="range" id="vol-bgm" min="0" max="1" step="0.1" value="0.3" onchange="updateSettings()"></div>
+            <div class="setting-row"><span>SE音量</span><input type="range" id="vol-se" min="0" max="1" step="0.1" value="0.3" onchange="updateSettings()"></div>
+            <div class="setting-row" style="margin-top:20px;">
+                <span>操作モード</span>
+                <select id="ctrl-mode" onchange="updateSettings()" style="padding:5px; font-size:16px;">
+                    <option value="auto">自動判定</option><option value="pc">PC (キー操作)</option><option value="mobile">モバイル (画面パッド)</option>
+                </select>
+            </div>
+            <button onclick="changeScreen('screen-home')" style="margin-top: 30px;">戻る</button>
+        </div>
+
+        <div id="screen-saveload" class="screen screen-center">
+            <h2>💾 DATA</h2>
+            <div style="width: 80%; margin-bottom: 20px;">
+                <button onclick="generateSaveCode()" style="background: #2ecc71; width: 100%;">コードを発行・コピー</button>
+                <input type="text" id="save-code-out" readonly style="width:100%; padding:10px; font-family:monospace; background:#222; color:#fff; font-size:10px; margin-top:5px;">
+            </div>
+            <div style="width: 80%;">
+                <input type="text" id="load-code-in" placeholder="コードを貼り付け" style="width:100%; padding:10px; font-family:monospace; color:#000;">
+                <button onclick="loadFromCode()" style="background: #e74c3c; width: 100%;">復元する</button>
+            </div>
+            <button onclick="changeScreen('screen-home')" style="margin-top: 30px;">戻る</button>
+        </div>
+
+        <div id="screen-result" class="screen screen-center" style="background: rgba(0,0,0,0.9);">
+            <h1 id="result-title">GAME OVER</h1>
+            <p id="result-coins" style="color:#ff0; font-size:20px;">敵ドロップ: 0 コイン</p>
+            <p id="result-bonus" style="color:#0f0; font-size:20px; margin-bottom:20px;">クリア報酬: 0 コイン</p>
+            <button onclick="changeScreen('screen-home')">ホームへ</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
